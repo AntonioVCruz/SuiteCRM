@@ -22,7 +22,7 @@ This is one hosted pass, separate from the three local/cloud reliability runs.
 | Scope | All 15 local cases, including guides; recursive YAML selection and an exact report-count gate. |
 | Limits | 45-minute job timeout, one sequential browser node, automatic retries disabled, seven-day evidence retention. |
 | Concurrency | Suite-specific GitHub lock, cancellation disabled; coordinate local use of the same suite. |
-| Credentials | TESTRIGOR_SUITE_ID remains configured. The user-approved temporary project PAT was removed from TESTRIGOR_CI_TOKEN after testing; configure a suite CI token for ongoing use. |
+| Credentials | TESTRIGOR_SUITE_ID and the user-provided TESTRIGOR_CI_TOKEN are configured and verified. The earlier temporary PAT secret was removed before this configuration. |
 | Ownership | This fork test was authorized by the fork owner. Permanent service-token ownership, rotation and triage arrangements require agreement before ongoing/upstream activation. |
 | Removal | Disable/remove the workflow, revoke its dedicated service token, remove secret/variable, and let the suite owner apply the agreed retention policy. |
 
@@ -30,10 +30,9 @@ This is one hosted pass, separate from the three local/cloud reliability runs.
 
 The fork initially had no workflow on its default branch. A push trigger limited
 to the isolated verification branch bootstrapped this one hosted test. It was
-removed after success; the execution job itself is unchanged. The fork's hotfix
-default branch was not changed, and no issue or PR was created. Manual dispatch
-requires workflow installation on the default branch, which remains a separate
-publication decision. Missing credentials continue to skip the browser job.
+removed after success; the execution job itself is unchanged. The initial test did not change hotfix. The owner later approved default-branch
+installation, which is now complete and verified as recorded below. No issue or
+PR was created. Missing credentials continue to skip the browser job.
 
 ## Evidence and remaining work
 
@@ -43,8 +42,33 @@ The temporary PAT was supplied only through encrypted GitHub secret input; it
 was never committed, printed or passed as a command argument. Suite-owned saved
 cases, rules and variables remain 0, and no settings file was applied.
 
-Before ongoing activation, provide a dedicated suite CI token and agree ownership,
-rotation and triage. Complete suite-settings comparison remains pending; MCP
+The owner has now provided and verified the repository credential. Agree shared
+ownership, rotation and triage before expanding beyond owner-operated manual runs. Complete suite-settings comparison remains pending; MCP
 exposes only part of the profile, and a pre-hosted full settings snapshot was
 not captured. The expanded suite has not been run on the separate release-tag
 deployment. These limits do not change the recorded hosted 15-case result.
+
+## Default-branch activation and configured-secret verification
+
+The fork owner subsequently configured TESTRIGOR_CI_TOKEN directly in GitHub and
+approved installation on hotfix. The reviewed integration was fast-forwarded to
+the default branch at `36f91b3fc4d6774525378115cdd67f106df083df`. A manual workflow_dispatch then passed all 15
+cases using the user-provided repository secret: [GitHub run 46931310430](https://github.com/AntonioVCruz/SuiteCRM/actions/runs/46931310430)
+and [cloud run uaRjuskwhg8baudqL](https://app.testrigor.com/test-suites/ww79PvWATbKwQkQtx/runs/uaRjuskwhg8baudqL). Both jobs and all required steps
+passed, JUnit had zero failures/errors/skips, and the CLI exited 0. Each case
+had one execution. Source, image and harness metadata are retained privately.
+
+The secret remains configured. Its value was not retrieved, printed or copied
+into source. TESTRIGOR_SUITE_ID remains `ww79PvWATbKwQkQtx`. The earlier temporary PAT
+secret had been removed before the owner supplied this new configuration.
+
+The workflow is now installed on hotfix and available under Actions → Optional
+browser E2E → Run workflow. It remains manual-only, advisory, and sequential;
+there are no push, pull-request or scheduled triggers. Missing configuration
+continues to skip the browser job. Suite-owned saved cases/rules/variables remain
+zero, and no suite settings file was applied. No upstream, issue or PR action
+was performed.
+
+Complete suite-settings comparison and any shared/upstream ownership, rotation
+or triage arrangements remain separate follow-up work. The earlier release-tag
+verification still covered only the historical two-case scope.

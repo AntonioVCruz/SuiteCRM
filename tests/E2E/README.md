@@ -5,8 +5,8 @@ The expanded scope is ten main cases plus five additional guide examples; see
 The expanded suite completed three consecutive unchanged full-suite passes
 (45 successful case executions); exact run links and limits are in PHASE4.md. The
 five-run evidence below is historical evidence for the original two cases and
-does not establish the reliability of the expanded suite. Hosted verification
-and phase 5 decisions are in [PHASE5.md](PHASE5.md).
+does not establish the reliability of the expanded suite. Manual CI is installed on hotfix and has passed all 15 cases using the fork's
+configured secret. See [PHASE5.md](PHASE5.md) for evidence and usage.
 
 This harness builds the checked-out SuiteCRM 7 source with its Composer lockfile.
 It uses dedicated Docker Compose volumes and exposes the application only on

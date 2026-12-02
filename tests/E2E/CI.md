@@ -95,3 +95,8 @@ no cloud runs. Separate final default/release source-tag browser passes are list
 in README.md; these ran from the development host. Hosted CI passed all 15 cases; see PHASE5.md for the run and current activation
 state. Full settings comparison remains pending. Hosted evidence is separate
 from the historical two-case and expanded three-run reliability evidence.
+
+The workflow is now installed on the fork's hotfix default branch. Manual run
+[46931310430](https://github.com/AntonioVCruz/SuiteCRM/actions/runs/46931310430) passed all 15 cases using the owner-configured
+repository secret; that secret remains configured. See PHASE5.md for activation
+and credential history.
