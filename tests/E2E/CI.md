@@ -34,8 +34,8 @@ The job builds the checked-out source with Composer's lockfile, uses the pinned
 PHP/Apache and MariaDB images, provisions a disposable instance through the same
 installer used locally, and opens a CLI tunnel to `http://localhost:8097`.
 Both IPv4 and IPv6 loopback bindings are required. This network path passed on the
-Windows development host; connectivity from GitHub's Ubuntu runner is unverified
-until a hosted run actually completes.
+Windows development host and GitHub's Ubuntu runner; the full hosted pass is
+recorded in [PHASE5.md](PHASE5.md).
 
 The token is mapped to `TESTRIGOR_API_KEY` only for the browser step, never a CLI
 argument. Generated application credentials, the CLI home and raw JUnit output
@@ -92,6 +92,6 @@ three-run streak; exact evidence and limits are in PHASE4.md.
 The workflow has local actionlint and fixture checks for missing configuration,
 active-suite refusal, exit/JUnit handling and secret redaction. These checks start
 no cloud runs. Separate final default/release source-tag browser passes are listed
-in README.md; these ran from the development host. Hosted CI and full settings
-comparison remain pending. They must be reported separately from the existing
-five-run evidence.
+in README.md; these ran from the development host. Hosted CI passed all 15 cases; see PHASE5.md for the run and current activation
+state. Full settings comparison remains pending. Hosted evidence is separate
+from the historical two-case and expanded three-run reliability evidence.

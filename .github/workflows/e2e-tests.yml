@@ -2,16 +2,6 @@ name: Optional browser E2E
 
 on:
   workflow_dispatch:
-  # Temporary fork-only bootstrap: dispatch is unavailable before default-branch installation.
-  push:
-    branches: [ci/testrigor-hosted-verification]
-    paths:
-      - '.github/workflows/e2e-tests.yml'
-      - 'tests/E2E/docker/**'
-      - 'tests/E2E/scripts/**'
-      - 'tests/E2E/rules/**'
-      - 'tests/E2E/test-cases/**/*.yaml'
-      - 'tests/E2E/compose.yaml'
 
 permissions:
   contents: read

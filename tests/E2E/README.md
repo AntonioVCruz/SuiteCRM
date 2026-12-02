@@ -5,7 +5,8 @@ The expanded scope is ten main cases plus five additional guide examples; see
 The expanded suite completed three consecutive unchanged full-suite passes
 (45 successful case executions); exact run links and limits are in PHASE4.md. The
 five-run evidence below is historical evidence for the original two cases and
-does not establish the reliability of the expanded suite.
+does not establish the reliability of the expanded suite. Hosted verification
+and phase 5 decisions are in [PHASE5.md](PHASE5.md).
 
 This harness builds the checked-out SuiteCRM 7 source with its Composer lockfile.
 It uses dedicated Docker Compose volumes and exposes the application only on
@@ -82,7 +83,8 @@ documentation changes were added afterward. Separate final full runs also passed
 (`d6bca97a0159ec019a969b86eca32affab3beb7c`). The release used a separate
 source-built instance, credentials and volumes on port 8107; it was one clean
 full pass, not five-run release reliability or a vendor binary-package test.
-Hosted CI remains unverified; a syntax pass does not establish execution.
+The expanded 15-case hosted CI pass and current activation state are recorded
+in [PHASE5.md](PHASE5.md).
 
 See [CI.md](CI.md) for the manual workflow, suite prerequisites, maintenance and
 removal procedure. Running the CLI sends data and screenshots to testRigor. Use

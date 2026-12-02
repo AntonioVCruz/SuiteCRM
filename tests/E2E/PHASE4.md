@@ -89,7 +89,7 @@ because the lifecycle assertions use state, status and resolution. These are
 test corrections; no application defect or fix is claimed.
 
 This evidence covers the current source-built development instance. The expanded
-fifteen-case scope has not been run on the separate release-tag environment or
-GitHub-hosted CI. Full suite settings are not exposed by MCP and their complete
+fifteen-case scope has not been run on the separate release-tag environment.
+GitHub-hosted CI has now passed all 15 cases; see [PHASE5.md](PHASE5.md). Full suite settings are not exposed by MCP and their complete
 comparison remains pending. Historical two-case five-pass and release evidence
 is preserved in README.md and applies only to that scope.
