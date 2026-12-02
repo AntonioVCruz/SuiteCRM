@@ -4,7 +4,7 @@ Phase 5 began on 2026-12-02 after the first GitHub-hosted browser verification
 passed. [GitHub run 46927596411](https://github.com/AntonioVCruz/SuiteCRM/actions/runs/46927596411) built and provisioned the
 checked-out source on Ubuntu 24.04 and executed all ten main cases and five guide
 examples through the CLI tunnel. [Cloud run Db2igoLTSDZbCa48B](https://app.testrigor.com/test-suites/ww79PvWATbKwQkQtx/runs/Db2igoLTSDZbCa48B)
-passed all 15 cases, each with one execution. JUnit had 0 failures, 0 errors and0
+passed all 15 cases, each with one execution. JUnit had 0 failures, 0 errors and 0
 skips, the CLI exited 0, both Actions jobs succeeded, evidence uploaded, and the
 disposable environment stopped successfully.
 
@@ -19,7 +19,7 @@ This is one hosted pass, separate from the three local/cloud reliability runs.
 | --- | --- |
 | Trigger | Manual workflow_dispatch, advisory. No push, PR or schedule trigger remains. |
 | Hosting proof | GitHub Ubuntu 24.04 builds the pinned source-based Docker harness; cloud Chrome reaches localhost:8097 through the CLI tunnel with dual loopback bindings. |
-| Scope | All15 local cases, including guides; recursive YAML selection and an exact report-count gate. |
+| Scope | All 15 local cases, including guides; recursive YAML selection and an exact report-count gate. |
 | Limits | 45-minute job timeout, one sequential browser node, automatic retries disabled, seven-day evidence retention. |
 | Concurrency | Suite-specific GitHub lock, cancellation disabled; coordinate local use of the same suite. |
 | Credentials | TESTRIGOR_SUITE_ID remains configured. The user-approved temporary project PAT was removed from TESTRIGOR_CI_TOKEN after testing; configure a suite CI token for ongoing use. |
