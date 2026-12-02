@@ -1,0 +1,8 @@
+suitecrm-open-leads
+click "Create Lead"
+generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "e2eLeadLastName"
+enter "Initial lead description" into "Description"
+click the 1st "Save"
+reload
+check that page contains stored value from "e2eLeadLastName"
+check that page contains "Initial lead description"

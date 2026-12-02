@@ -1,0 +1,39 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-create-account
+  suitecrm-open-tasks
+  click "Create Task"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Subject" and save as "e2eTaskSubject"
+  select "In Progress" from "Status"
+  select "High" from "Priority"
+  // The record input is below the Related to module dropdown, not on its row.
+  enter stored value "e2eAccountName" into input below dropdown "Related to"
+  click input below dropdown "Related to"
+  type arrow down
+  type enter
+  enter "Follow up on the customer onboarding" into "Description"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eTaskSubject"
+  check that page contains exactly "In Progress"
+  check that page contains exactly "High"
+  suitecrm-edit-current-record
+  select "Completed" from "Status"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eTaskSubject"
+  check that page contains exactly "Completed"
+  check that page contains "Follow up on the customer onboarding"
+  // Saved tasks label this relationship with the module name, Accounts.
+  click link stored value "e2eAccountName" to the right of "Accounts"
+  check that url contains "Accounts"
+  check that page contains stored value from "e2eAccountName"
+  go back
+  check that url contains "Tasks"
+  check that page contains stored value from "e2eTaskSubject"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eTaskSubject"
+  suitecrm-open-accounts
+  click stored value "e2eAccountName" below "Name"
+  suitecrm-delete-current-record
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-task-completion]

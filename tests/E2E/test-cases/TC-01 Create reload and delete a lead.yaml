@@ -1,0 +1,18 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-open-leads
+  click "Create Lead"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "e2eLeadLastName"
+  enter "SuiteCRM browser smoke persistence check" into "Description"
+  click the 1st "Save"
+  // Reload the saved record before checking values so an unsaved form cannot satisfy the assertions.
+  reload
+  check that page contains stored value from "e2eLeadLastName"
+  check that page contains "SuiteCRM browser smoke persistence check"
+  suitecrm-delete-current-record
+  check that page contains "Create Lead"
+  check that page doesn't contain stored value from "e2eLeadLastName"
+labels:
+  - suitecrm-smoke
+  - suitecrm-phase4
+  - suitecrm-main

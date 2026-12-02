@@ -1,0 +1,16 @@
+customSteps: |
+  // Use visible field captions and verify changed values only after saving and reloading.
+  suitecrm-login
+  suitecrm-create-contact
+  suitecrm-edit-current-record
+  enter "Customer Success Manager" into "Job Title"
+  enter "Renewals" into "Department"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eContactLastName"
+  check that page contains "Customer Success Manager"
+  check that page contains "Renewals"
+  suitecrm-delete-current-record
+  check that page contains "Create Contact"
+  check that page doesn't contain stored value from "e2eContactLastName"
+labels: [suitecrm-phase4, suitecrm-guide, suitecrm-guide-contact]

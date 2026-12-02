@@ -1,0 +1,47 @@
+services:
+  db:
+    image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    environment:
+      MARIADB_DATABASE: suitecrm
+      MARIADB_USER: suitecrm
+      MARIADB_PASSWORD: ${E2E_DB_PASSWORD:?Generate the private environment file first}
+      MARIADB_ROOT_PASSWORD: ${E2E_DB_ROOT_PASSWORD:?Generate the private environment file first}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    networks: [backend]
+  app:
+    build:
+      context: ../..
+      dockerfile: tests/E2E/docker/Dockerfile
+      args:
+        SOURCE_SHA: ${E2E_SOURCE_SHA:?Set the checked-out source revision}
+    image: suitecrm-e2e-local:${E2E_SOURCE_SHA}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${E2E_PORT:-8097}:80'
+      - '[::1]:${E2E_PORT:-8097}:80'
+    environment:
+      E2E_DB_PASSWORD: ${E2E_DB_PASSWORD}
+      E2E_ADMIN_USER: ${E2E_ADMIN_USER:-e2e_admin}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:?Generate the private environment file first}
+      E2E_BASE_URL: http://localhost:${E2E_PORT:-8097}
+    volumes:
+      - application:/var/www/html
+    networks: [backend]
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --output, /dev/null, 'http://localhost/']
+      interval: 3s
+      timeout: 10s
+      retries: 60
+networks:
+  backend:
+volumes:
+  database:
+  application:

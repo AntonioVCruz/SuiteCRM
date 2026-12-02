@@ -1,0 +1,17 @@
+customSteps: |
+  // Pair the negative assertion with a successful control on the same form.
+  suitecrm-login
+  suitecrm-open-leads
+  click "Create Lead"
+  enter "Validation example retains entered data" into "Description"
+  click the 1st "Save"
+  check that page contains "Missing required field: Last Name"
+  check that "Description" has value "Validation example retains entered data"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "e2eLeadLastName"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eLeadLastName"
+  check that page contains "Validation example retains entered data"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eLeadLastName"
+labels: [suitecrm-phase4, suitecrm-guide, suitecrm-guide-validation]

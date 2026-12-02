@@ -1,0 +1,92 @@
+name: Optional browser E2E
+
+on:
+  workflow_dispatch:
+  # Temporary fork-only bootstrap: dispatch is unavailable before default-branch installation.
+  push:
+    branches: [ci/testrigor-hosted-verification]
+    paths:
+      - '.github/workflows/e2e-tests.yml'
+      - 'tests/E2E/docker/**'
+      - 'tests/E2E/scripts/**'
+      - 'tests/E2E/rules/**'
+      - 'tests/E2E/test-cases/**/*.yaml'
+      - 'tests/E2E/compose.yaml'
+
+permissions:
+  contents: read
+
+# Coordinate manual/local runs with this same suite; GitHub cannot lock other clients.
+concurrency:
+  group: suitecrm-e2e-${{ vars.TESTRIGOR_SUITE_ID || 'unconfigured' }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.config.outputs.enabled }}
+    steps:
+      - name: Check optional configuration
+        id: config
+        env:
+          CI_TOKEN: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+          SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+        shell: bash
+        run: |
+          if [[ -n "$CI_TOKEN" && -n "$SUITE_ID" ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            echo 'Browser E2E skipped: configure TESTRIGOR_CI_TOKEN and TESTRIGOR_SUITE_ID.'
+          fi
+
+  e2e:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TESTRIGOR_SUITE_ID: ${{ vars.TESTRIGOR_SUITE_ID }}
+      E2E_BRANCH: ${{ github.ref_name }}
+      E2E_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.15.0'
+          package-manager-cache: false
+      - name: Install pinned CLI
+        run: npm install --global @testrigor/testrigor-cli@3.0.0
+      - name: Select private runtime paths
+        shell: bash
+        run: |
+          echo "E2E_ENV_FILE=$RUNNER_TEMP/suitecrm-e2e/local.env" >> "$GITHUB_ENV"
+          echo "E2E_RUNTIME=$RUNNER_TEMP/suitecrm-e2e" >> "$GITHUB_ENV"
+          echo "E2E_EVIDENCE=$RUNNER_TEMP/suitecrm-e2e-evidence" >> "$GITHUB_ENV"
+          echo "TESTRIGOR_CLI_HOME=$RUNNER_TEMP/suitecrm-e2e/cli-home" >> "$GITHUB_ENV"
+      - name: Build and provision checked-out source
+        shell: bash
+        run: |
+          mkdir -p "$E2E_RUNTIME" "$E2E_EVIDENCE"
+          bash tests/E2E/scripts/install-suitecrm.sh install > "$E2E_RUNTIME/install.log" 2>&1
+      - name: Run phase 4 browser journeys and guide examples
+        env:
+          TESTRIGOR_API_KEY: ${{ secrets.TESTRIGOR_CI_TOKEN }}
+        run: python3 tests/E2E/scripts/ci.py run
+      - name: Collect redacted evidence
+        if: always()
+        run: python3 tests/E2E/scripts/ci.py collect
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suitecrm-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.E2E_EVIDENCE }}/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Stop disposable environment
+        if: always()
+        run: bash tests/E2E/scripts/install-suitecrm.sh stop
