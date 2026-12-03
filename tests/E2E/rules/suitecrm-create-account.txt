@@ -1,0 +1,9 @@
+suitecrm-open-accounts
+click "Create Account"
+generate from regex "[A-Z][a-z]{24}", then enter into "Name" and save as "e2eAccountName"
+enter "2025550181" into "Office Phone"
+click the 1st "Save"
+reload
+check that url contains "Accounts"
+check that page contains stored value from "e2eAccountName"
+check that page contains "2025550181"

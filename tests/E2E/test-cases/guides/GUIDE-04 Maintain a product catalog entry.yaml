@@ -1,0 +1,24 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-open-products
+  click "Create Product"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Product Name" and save as "e2eProductName"
+  enter "125.00" into "Price"
+  enter "80.00" into "Cost"
+  enter "Synthetic catalog example" into "Description"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eProductName"
+  check that page contains "Synthetic catalog example"
+  suitecrm-edit-current-record
+  check that "Price" has value "125.00"
+  check that "Cost" has value "80.00"
+  enter "149.00" into "Price"
+  click the 1st "Save"
+  reload
+  suitecrm-edit-current-record
+  check that "Price" has value "149.00"
+  click the 1st "Cancel"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eProductName"
+labels: [suitecrm-phase4, suitecrm-guide, suitecrm-guide-product]

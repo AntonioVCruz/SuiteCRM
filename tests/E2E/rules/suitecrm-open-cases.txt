@@ -1,0 +1,5 @@
+scroll up to the top of the page
+click the 1st "Support"
+click the 1st "Cases"
+check that url contains "Cases"
+check that page contains "Create Case"

@@ -1,0 +1,30 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-create-account
+  suitecrm-open-contacts
+  click "Create Contact"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "e2eContactLastName"
+  enter stored value "e2eAccountName" into "Account Name"
+  // Select the focused autocomplete with the keyboard, avoiding Recently Viewed links.
+  type arrow down
+  type enter
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eContactLastName"
+  click link stored value "e2eAccountName" to the right of "Account Name"
+  check that url contains "Accounts"
+  reload
+  check that page contains stored value from "e2eAccountName"
+  // Related-record panels start collapsed on the stock account detail page.
+  scroll down until page contains "Documents"
+  click "Contacts" below "Documents"
+  check that page contains stored value from "e2eContactLastName"
+  click link stored value "e2eContactLastName" below "Contacts"
+  check that url contains "Contacts"
+  check that page contains stored value from "e2eContactLastName"
+  suitecrm-delete-current-record
+  suitecrm-open-accounts
+  click stored value "e2eAccountName" below "Name"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eAccountName"
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-contact-account]

@@ -1,0 +1,41 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-create-account
+  suitecrm-open-cases
+  click "Create Case"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Subject" and save as "e2eCaseSubject"
+  enter stored value "e2eAccountName" into "Account Name"
+  type arrow down
+  type enter
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eCaseSubject"
+  check that page contains "Open" to the right of "State"
+  suitecrm-edit-current-record
+  select "Closed" from "State"
+  select "Closed" from "Status"
+  enter "Restored access and verified with the customer" into "Resolution"
+  click the 1st "Save"
+  reload
+  check that page contains "Restored access and verified with the customer"
+  check that page contains "Closed" to the right of "State"
+  check that page contains "Closed" to the right of "Status"
+  suitecrm-edit-current-record
+  select "Open" from "State"
+  select "Assigned" from "Status"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eCaseSubject"
+  check that page contains "Open" to the right of "State"
+  check that page contains "Assigned" to the right of "Status"
+  check that page contains "Restored access and verified with the customer"
+  click link stored value "e2eAccountName" to the right of "Account Name"
+  check that url contains "Accounts"
+  suitecrm-open-cases
+  click stored value "e2eCaseSubject" below "Subject"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eCaseSubject"
+  suitecrm-open-accounts
+  click stored value "e2eAccountName" below "Name"
+  suitecrm-delete-current-record
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-case-lifecycle]
