@@ -1,0 +1,54 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-open-leads
+  click "Create Lead"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "conversionLastName"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Account Name" and save as "conversionAccountName"
+  enter "2025550142" into "Office Phone"
+  click the 1st "Save"
+  check that page contains stored value from "conversionLastName"
+  check that page contains stored value from "conversionAccountName"
+  check that page contains "2025550142"
+  click "ACTIONS"
+  click "Convert Lead"
+  // Contacts and Accounts are the required create targets in the stock conversion definition.
+  check that page contains "Create Contact"
+  scroll down until page contains "Create Account"
+  scroll up to the top of the page
+  click the 1st "Save"
+  check that page contains "Created a new Contact"
+  check that page contains "Created a new Account"
+  click link stored value "conversionLastName" in the context of "Created a new Contact"
+  check that url contains "Contacts"
+  reload
+  check that page contains stored value from "conversionLastName"
+  check that page contains "2025550142"
+  // Follow the contact's saved account relationship and prove the destination is an account.
+  click link stored value "conversionAccountName" to the right of "Account Name"
+  check that url contains "Accounts"
+  check that page contains stored value from "conversionAccountName"
+  check that page contains "Billing Address"
+  suitecrm-open-leads
+  click stored value "conversionLastName" below "Name"
+  check that page contains "Converted Contact"
+  check that page contains "Converted Account"
+  click "MORE INFORMATION"
+  check that page contains exactly "Converted"
+  // Clean up only the three records this journey created, after verifying the links and saved state.
+  click link stored value "conversionLastName" in the context of "Converted Contact"
+  check that url contains "Contacts"
+  suitecrm-delete-current-record
+  click "Sales"
+  click "Accounts"
+  click stored value "conversionAccountName" below "Name"
+  check that page contains "Billing Address"
+  suitecrm-delete-current-record
+  suitecrm-open-leads
+  click stored value "conversionLastName" below "Name"
+  suitecrm-delete-current-record
+  check that page contains "Create Lead"
+  check that page doesn't contain stored value from "conversionLastName"
+labels:
+  - suitecrm-conversion
+  - suitecrm-phase4
+  - suitecrm-main

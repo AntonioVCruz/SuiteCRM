@@ -1,0 +1,17 @@
+.git
+.agents
+.codex
+.aws
+vendor
+node_modules
+cache
+upload
+config.php
+config_override.php
+config_si.php
+.env*
+**/.env*
+**/*.log
+tests/_output
+tests/E2E/.runtime
+tests/E2E/.secrets

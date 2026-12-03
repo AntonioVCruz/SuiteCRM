@@ -1,0 +1,27 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-open-accounts
+  click "Create Account"
+  generate from regex "[A-Z][a-z]{24}", then enter into "Name" and save as "e2eAccountName"
+  // The left column is billing and the right column is shipping.
+  enter "42 Cedar Avenue" into the 1st "Street"
+  enter "Fortaleza" into the 1st "City"
+  enter "Ceara" into the 1st "State/Region"
+  enter "60000000" into the 1st "Postal Code"
+  enter "Brazil" into the 1st "Country"
+  click checkbox to the right of "Copy address from left"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eAccountName"
+  // Inspect the saved form: both addresses must contain the copied fields after a reload.
+  suitecrm-edit-current-record
+  check that the 1st "Street" has value "42 Cedar Avenue"
+  check that the 2nd "Street" has value "42 Cedar Avenue"
+  check that the 2nd "City" has value "Fortaleza"
+  check that the 2nd "State/Region" has value "Ceara"
+  check that the 2nd "Postal Code" has value "60000000"
+  check that the 2nd "Country" has value "Brazil"
+  click the 1st "Cancel"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eAccountName"
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-address-copy]
