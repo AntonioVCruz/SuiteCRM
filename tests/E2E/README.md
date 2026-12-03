@@ -1,93 +1,95 @@
-# Optional browser E2E harness
+# Optional browser E2E tests
 
-Final fifteen-case default/release verification and contribution packaging are recorded in [PHASE6.md](PHASE6.md). Full settings comparison remains pending by the operator's agreement.
+This suite checks saved business outcomes in SuiteCRM 7 through testRigor's
+cloud Chrome browser. It contains ten main cases, five teaching examples and
+fourteen reusable rules. It complements the existing Codeception/PHPUnit tests.
+See [coverage](COVERAGE.md), [CI operation](CI.md), [verification](VERIFICATION.md)
+and the [guide examples](test-cases/guides/README.md).
 
-The expanded scope is ten main cases plus five additional guide examples; see
-[PHASE4.md](PHASE4.md) for their purpose, coverage overlap and current status.
-The expanded suite completed three consecutive unchanged full-suite passes
-(45 successful case executions); exact run links and limits are in PHASE4.md. The
-five-run evidence below is historical evidence for the original two cases and
-does not establish the reliability of the expanded suite. Manual CI is installed on hotfix and has passed all 15 cases using the fork's
-configured secret. See [PHASE5.md](PHASE5.md) for evidence and usage.
+## Install the local application
 
-This harness builds the checked-out SuiteCRM 7 source with its Composer lockfile.
-It uses dedicated Docker Compose volumes and exposes the application only on
-IPv4 and IPv6 loopback on port 8097. It does not use the public demo or a prebuilt
-SuiteCRM release.
-
-Prerequisites: Docker with Compose, Bash, Git, and OpenSSL. On Windows use WSL
-with Docker Desktop integration or Git Bash. Shell scripts use LF line endings.
+Run these commands from the repository root in Bash. Prerequisites are Docker
+with Compose, Git and OpenSSL. On Windows use Git Bash, or WSL with Docker access.
 
 ```bash
 bash tests/E2E/scripts/install-suitecrm.sh install
 bash tests/E2E/scripts/install-suitecrm.sh status
-bash tests/E2E/scripts/install-suitecrm.sh restart
 ```
 
-The first installation generates private credentials in ignored `tests/E2E/.env`.
-Set `E2E_ENV_FILE` to keep that file outside the checkout. Subsequent installations
-preserve it and the application's data. Never publish the environment file,
-application configuration, raw installer output, or testRigor credentials.
+The installer builds the checked-out source with Composer's lockfile, creates
+separate application/database volumes and binds port 8097 to IPv4/IPv6 localhost.
+The database has no published port. The first installation creates credentials
+in ignored `tests/E2E/.env`; later installations preserve existing data.
+Keep credentials, application configuration and raw installation logs private.
 
-`E2E_PROJECT_NAME` defaults to `suitecrm-e2e`; additional isolated profiles must
-start with `suitecrm-e2e-`. Select a free port with `E2E_PORT` before creating a
-new environment file. No database port is published. Startup waits for database
-health and HTTP readiness, then checks the configured database and admin account.
-These infrastructure checks do not establish a browser test pass.
+| Setting | Purpose |
+| --- | --- |
+| `E2E_ENV_FILE` | Select a private environment file outside checkout if preferred. Use the same file for later lifecycle commands. |
+| `E2E_PROJECT_NAME` | Select an isolated Compose project; default `suitecrm-e2e`, other names must start with `suitecrm-e2e-`. |
+| `E2E_PORT` | Select a free localhost port before creating a new environment file. |
 
-The image pins upstream image digests. Debian package repositories and Composer
-artifact availability remain external build dependencies. Build logs, the resolved
-application image ID, runtime versions, source SHA, and harness file hashes should
-be retained privately for each verified environment.
+For a different source revision, use a new project and environment file. Existing
+volumes reject a changed source marker. Base images are pinned by digest; Debian
+package repositories and Composer downloads remain external build dependencies.
 
-`logs` prints container logs and `stop` preserves both volumes. The guarded reset
-removes this Compose project's database and application volumes, including uploaded
-files, user records, configuration, and sessions; it preserves the environment
-file and therefore reuses its credentials. For a new source revision prefer a new
-project/environment profile. Reset only disposable harness-owned instances:
+## Run browser cases
+
+Use Node 22.15.0 and CLI 3.0.0. Configure a dedicated Chrome suite with one
+sequential node and automatic retries disabled. Review its visibility and
+retention: execution sends synthetic test data and screenshots to testRigor.
+Confirm the suite is idle and coordinate other users before submitting a run;
+starting another run on the same suite can cancel the active execution.
+
+Set `TESTRIGOR_SUITE_ID` and supply an authorized token through
+`TESTRIGOR_API_KEY` in the environment. Create a private JSON variables file,
+map `e2eUsername` and `e2ePassword` to `E2E_ADMIN_USER` and `E2E_ADMIN_PASSWORD`
+from the generated environment, and set `E2E_VARIABLES_FILE` to its path.
+Use ignored `tests/E2E/.secrets/` or a location outside checkout for that file.
+
+```bash
+npm install --global @testrigor/testrigor-cli@3.0.0
+mkdir -p tests/E2E/.runtime
+export TESTRIGOR_CLI_HOME=tests/E2E/.runtime/cli-home
+E2E_RUN_REF="$(git symbolic-ref --quiet --short HEAD || git rev-parse --short HEAD)"
+testrigor test-suite run "$TESTRIGOR_SUITE_ID" \
+  --localhost --url http://localhost:8097 \
+  --test-cases-path 'tests/E2E/test-cases/**/*.yaml' \
+  --rules-path 'tests/E2E/rules/*.txt' \
+  --variables-path "$E2E_VARIABLES_FILE" \
+  --labels suitecrm-phase4 \
+  --branch "$E2E_RUN_REF" --commit "$(git rev-parse HEAD)" \
+  --junit-report-save-path "tests/E2E/.runtime/results-$(date -u +%Y%m%dT%H%M%SZ).xml"
+```
+
+This selects all fifteen cases. For a custom port, change `--url` to match the
+installed instance. [Coverage](COVERAGE.md) lists the available label scopes.
+Retain the CLI exit, fresh JUnit report, run ID, tested source and file hashes.
+For the full scope, require fifteen passed executions with zero failures,
+errors or skips. A failed case can leave its generated records behind; preserve
+the evidence and identify those records before cleanup.
+
+## Offline runner tests
+
+With Python 3 installed, run:
+
+```bash
+python3 -m unittest discover -s tests/E2E/tests -v
+```
+
+These standard-library tests require no Docker, CLI, credentials or network.
+They use temporary fixtures and reject real external commands/connections.
+They have been checked on Python 3.12 and 3.13.
+
+## Stop or reset
+
+Use `restart`, `logs` or `stop` as the installer script's argument. `stop`
+preserves both volumes; `logs` prints output that should be handled privately.
+Reset deletes the selected project's database/application volumes, including
+uploads, configuration and sessions, then reinstalls with the existing credentials:
 
 ```bash
 E2E_CONFIRM_RESET=suitecrm-e2e bash tests/E2E/scripts/install-suitecrm.sh reset
 ```
 
-The `suitecrm-smoke` case creates one uniquely named lead, reloads it to verify its
-saved name and description, then deletes it. `suitecrm-conversion` creates a lead
-with an account name and phone, converts it into a contact/account, checks copied
-data, the saved account relationship and converted status, and deletes all three
-records. Reusable rules log in, navigate to Leads, and delete the current record.
-Supply `e2eUsername` and `e2ePassword` from the private environment
-at run time; no credentials or target URL belong in test steps. The source-built
-environment completes first-run preferences through SuiteCRM's model interfaces.
-
-For the cloud CLI tunnel select `--localhost --url http://localhost:8097`.
-Compose binds both `127.0.0.1` and `::1` so either localhost resolution reaches the
-same application. Run the CLI with a project-specific `TESTRIGOR_CLI_HOME` so its
-tunnel configuration is isolated from other projects on the workstation.
-
-This smoke overlaps native lead CRUD intentionally: it first establishes cloud
-browser connectivity before expanding into conversion and related-record checks.
-Both cases and their three rules passed five consecutive full cloud runs against
-source `d3c0bc80dea550721e598833b9f4498d926e22ed`, with automatic retries disabled:
-
-- `BQmEkkgfv3YcXCPjp`
-- `9MCkXL4ayFtp3E7Wg`
-- `QajDNCYjQkWwr976N`
-- `a4Ea6LPcD7buyhAqC`
-- `Hj7a9AZhzctvBWqo3`
-
-Each run executed both cases, exited successfully, and reported no JUnit failures,
-errors or skips. The final cleanup check found zero active leads, contacts and
-accounts. This evidence covers the fixed local PHP 8.2.36 / MariaDB 10.11.20
-environment, CLI 3.0.0, and the tested case/rule hashes. The CI runner and these
-documentation changes were added afterward. Separate final full runs also passed:
-`qRhKaFZh9KN8dqxF9` against the same current-default source and
-`uA74taA2ri2umSgmZ` against release tag `v7.15.2`
-(`d6bca97a0159ec019a969b86eca32affab3beb7c`). The release used a separate
-source-built instance, credentials and volumes on port 8107; it was one clean
-full pass, not five-run release reliability or a vendor binary-package test.
-The expanded 15-case hosted CI pass and current activation state are recorded
-in [PHASE5.md](PHASE5.md).
-
-See [CI.md](CI.md) for the manual workflow, suite prerequisites, maintenance and
-removal procedure. Running the CLI sends data and screenshots to testRigor. Use
-synthetic records in a dedicated suite whose visibility the owner has reviewed.
+Use reset only for a disposable harness-owned project, with the confirmation
+matching its `E2E_PROJECT_NAME`. See [CI.md](CI.md) for hosted execution and removal.
