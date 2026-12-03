@@ -6,6 +6,20 @@ should not be a required merge check. SuiteCRM currently has no other Actions
 workflow to extend; its older Travis configuration uses a different runtime.
 Manual execution keeps the external dependency and usage under an owner's control.
 
+## Offline runner tests
+
+Run the CI runner's regression tests from the repository root:
+
+```bash
+python3 -m unittest discover -s tests/E2E/tests -v
+```
+
+The tests use Python's standard library and temporary synthetic fixtures. They
+require no Docker, testRigor CLI, credentials or network access. They cover suite
+and source guards, CLI exit codes, fresh JUnit reports, execution counts, report
+failures and secret redaction. The workflow runs them in a separate job even
+when browser credentials are absent; the browser job requires their success.
+
 ## Configuration and trust
 
 An owner must explicitly approve hosted execution before configuring:

@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import urllib.parse
+import uuid
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,6 +41,28 @@ def capture(command):
 def save(name, value):
     EVIDENCE.mkdir(parents=True, exist_ok=True)
     (EVIDENCE / name).write_text(redact(value), encoding='utf-8')
+
+
+def junit_is_clean(report, expected):
+    try:
+        junit = ET.parse(report).getroot()
+        cases = list(junit.iter('testcase'))
+        if junit.tag not in {'testsuites', 'testsuite'} or expected <= 0 or len(cases) != expected:
+            return False
+        if any(list(junit.iter(tag)) for tag in ('failure', 'error', 'skipped')):
+            return False
+        for suite in junit.iter():
+            if suite.tag not in {'testsuites', 'testsuite'}:
+                continue
+            if any(int(suite.get(key, '0')) != 0 for key in ('failures', 'errors', 'skipped')):
+                return False
+            if 'tests' in suite.attrib and int(suite.get('tests')) != len(list(suite.iter('testcase'))):
+                return False
+        unsuccessful = {'failure', 'failed', 'error', 'skipped', 'disabled',
+                        'canceled', 'cancelled', 'notrun', 'aborted'}
+        return not any(case.get('status', '').strip().lower() in unsuccessful for case in cases)
+    except (ET.ParseError, ValueError):
+        return False
 
 
 def run():
@@ -79,12 +102,14 @@ def run():
         'cli': capture(['testrigor', '--version']), 'url': 'http://localhost:8097',
         'pre_run_status': status, 'settings_file': None, 'explicit_mutations': False,
         'retry_setting': 'must be disabled in the designated suite'}, indent=2))
+    # A fresh destination prevents an earlier report from passing a new execution.
+    report = RUNTIME / ('junit-' + uuid.uuid4().hex + '.xml')
     command = ['testrigor', 'test-suite', 'run', suite, '--localhost',
         '--url', 'http://localhost:8097', '--test-cases-path', 'tests/E2E/test-cases/**/*.yaml',
         '--rules-path', 'tests/E2E/rules/*.txt', '--variables-path', str(variable_file),
         '--labels', 'suitecrm-phase4',
         '--branch', os.environ['E2E_BRANCH'], '--commit', sha,
-        '--junit-report-save-path', str(RUNTIME / 'junit.xml')]
+        '--junit-report-save-path', str(report)]
     with (EVIDENCE / 'cli.log').open('w', encoding='utf-8') as log:
         process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
@@ -95,16 +120,11 @@ def run():
             print(line, end='', flush=True)
         result = process.wait()
     save('exit-code.json', json.dumps({'cli_exit_code': result}))
-    report = RUNTIME / 'junit.xml'
     if not report.exists():
         return result or 1
     save('junit.xml', report.read_text(encoding='utf-8'))
-    junit = ET.parse(report).getroot()
-    cases = list(junit.iter('testcase'))
     expected = len(list((ROOT / 'tests/E2E/test-cases').rglob('*.yaml')))
-    clean = expected > 0 and len(cases) == expected and not any(list(junit.iter(tag))
-        for tag in ('failure', 'error', 'skipped'))
-    return result or (0 if clean else 1)
+    return result or (0 if junit_is_clean(report, expected) else 1)
 
 
 def collect():

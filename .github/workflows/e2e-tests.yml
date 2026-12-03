@@ -12,6 +12,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  harness-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the CI runner offline
+        run: python3 -m unittest discover -s tests/E2E/tests -v
+
   gate:
     runs-on: ubuntu-24.04
     outputs:
@@ -32,7 +42,7 @@ jobs:
           fi
 
   e2e:
-    needs: gate
+    needs: [gate, harness-tests]
     if: needs.gate.outputs.enabled == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
