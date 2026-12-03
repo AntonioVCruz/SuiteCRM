@@ -1,5 +1,7 @@
 # Optional browser E2E harness
 
+Final fifteen-case default/release verification and contribution packaging are recorded in [PHASE6.md](PHASE6.md). Full settings comparison remains pending by the operator's agreement.
+
 The expanded scope is ten main cases plus five additional guide examples; see
 [PHASE4.md](PHASE4.md) for their purpose, coverage overlap and current status.
 The expanded suite completed three consecutive unchanged full-suite passes

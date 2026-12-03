@@ -93,3 +93,8 @@ fifteen-case scope has not been run on the separate release-tag environment.
 GitHub-hosted CI has now passed all 15 cases; see [PHASE5.md](PHASE5.md). Full suite settings are not exposed by MCP and their complete
 comparison remains pending. Historical two-case five-pass and release evidence
 is preserved in README.md and applies only to that scope.
+
+
+## Subsequent phase 6 verification
+
+The fifteen-case scope subsequently passed final verification on both current upstream default-source and v7.15.2 source-tag deployments. See [PHASE6.md](PHASE6.md) for exact runs, separate investigation results, packaging and remaining limits. Earlier pending-release statements above describe their historical checkpoints; full settings comparison remains pending.

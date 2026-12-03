@@ -72,3 +72,15 @@ was performed.
 Complete suite-settings comparison and any shared/upstream ownership, rotation
 or triage arrangements remain separate follow-up work. The earlier release-tag
 verification still covered only the historical two-case scope.
+
+
+## Authoritative baseline synchronization
+
+The separately authorized baseline synchronization on 2026-12-02 passed all 15 cases in cloud run `5MCGesA8MDnKnx8Qa`, with CLI 3.0.0 exit 0, zero JUnit failures/errors/skips and exactly one passed flow per case. The saved suite was then verified to contain all 15 cases and14rules matching the local contribution; saved variables/datasets remained zero and application cleanup counts were zero. Source under test was `d3c0bc80dea550721e598833b9f4498d926e22ed`; exact harness hashes and image identity are retained privately.
+
+This command omitted CLI branch/commit context, which isolates runs from the saved baseline, while retaining provenance in private evidence. The first branch-isolated attempt `cGmKogY4f8358EoSR` remains a separate 15/15 pass and did not synchronize the root baseline. No settings file was supplied; exposed profile metadata was unchanged, but full settings comparison remains unavailable. These results are separate from hosted CI and release-tag verification. The owner-configured GitHub secret remains configured.
+
+
+## Subsequent phase 6 verification
+
+The fifteen-case scope subsequently passed final verification on both current upstream default-source and v7.15.2 source-tag deployments. See [PHASE6.md](PHASE6.md) for exact runs, separate investigation results, packaging and remaining limits. Earlier pending-release statements above describe their historical checkpoints; full settings comparison remains pending.

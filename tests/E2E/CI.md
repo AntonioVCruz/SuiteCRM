@@ -43,10 +43,13 @@ stay under the runner's temporary directory outside checkout. The runner passes
 all local cases (including guide examples), all rules, runtime variables, labels
 and branch/commit together. The recursive case glob and `suitecrm-phase4` label
 select the full expanded scope documented in PHASE4.md.
-It omits `--explicit-mutations` and `--settings-path`; ordinary runs leave saved
-suite objects unchanged. It rejects an active/unknown suite before submitting.
+It omits `--explicit-mutations` and `--settings-path`. In this verified CLI 3.0.0/suite
+profile, supplied-file runs left suite-owned saved objects unchanged; this is a
+scoped observation, not a guarantee for every server, version or input type. The CLI branch/commit flags used by this workflow isolate its run from the saved baseline. A separately approved authoritative baseline synchronization must omit those flags; record its app/harness revisions in evidence instead. It rejects an active/unknown suite before submitting.
 
-The suite-specific concurrency group has cancellation disabled. This serializes
+The suite-specific concurrency group has cancellation disabled. GitHub may still
+supersede an older pending job when another dispatch is queued; this configuration
+does not guarantee execution of every queued request. This serializes
 jobs in this repository only: the owner must also coordinate local runs and runs
 from other repositories, which GitHub cannot lock. A new testRigor run can cancel
 an existing one. Do not manually cancel a running job without checking the remote
