@@ -1,0 +1,19 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-create-lead
+  suitecrm-edit-current-record
+  enter "2025550193" into "Office Phone"
+  enter "Qualified after product demonstration" into "Description"
+  click "MORE INFORMATION"
+  select "In Process" from "Status"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eLeadLastName"
+  check that page contains "2025550193"
+  check that page contains "Qualified after product demonstration"
+  click "MORE INFORMATION"
+  check that page contains exactly "In Process"
+  suitecrm-delete-current-record
+  check that page contains "Create Lead"
+  check that page doesn't contain stored value from "e2eLeadLastName"
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-lead-update]

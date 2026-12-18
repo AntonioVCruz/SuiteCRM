@@ -1,0 +1,16 @@
+customSteps: |
+  // Never embed real credentials; the valid account comes from runtime variables.
+  enter stored value "e2eUsername" into "Username"
+  enter "DeliberatelyInvalidSuiteCRMExamplePassword" into "Password"
+  click "Log In"
+  check that page contains "You must specify a valid username and password."
+  suitecrm-login
+  suitecrm-open-leads
+  scroll up to the top of the page
+  click "Administrator"
+  click "Logout"
+  check that page contains "Log In"
+  check that page contains "Username"
+  suitecrm-login
+  suitecrm-open-accounts
+labels: [suitecrm-phase4, suitecrm-guide, suitecrm-guide-auth]

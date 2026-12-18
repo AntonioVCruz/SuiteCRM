@@ -1,0 +1,6 @@
+// Detail pages also contain Sales tabs and Leads subpanels; select the global menu explicitly.
+scroll up to the top of the page
+click the 1st "Sales"
+click the 1st "Leads"
+check that url contains "Leads"
+check that page contains "Create Lead"

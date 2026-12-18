@@ -1,0 +1,21 @@
+customSteps: |
+  suitecrm-login
+  suitecrm-create-lead
+  suitecrm-edit-current-record
+  enter "Canceled change must never persist" into "Description"
+  enter "2025550194" into "Office Phone"
+  click the 1st "Cancel"
+  reload
+  check that page contains stored value from "e2eLeadLastName"
+  check that page contains "Initial lead description"
+  check that page doesn't contain "Canceled change must never persist"
+  check that page doesn't contain "2025550194"
+  // A successful edit is the control: a form that rejects every change cannot pass.
+  suitecrm-edit-current-record
+  enter "Accepted change persists after cancel" into "Description"
+  click the 1st "Save"
+  reload
+  check that page contains "Accepted change persists after cancel"
+  suitecrm-delete-current-record
+  check that page doesn't contain stored value from "e2eLeadLastName"
+labels: [suitecrm-phase4, suitecrm-main, suitecrm-lead-cancel]

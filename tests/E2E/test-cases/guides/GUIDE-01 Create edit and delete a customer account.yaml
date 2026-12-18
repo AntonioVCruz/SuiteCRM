@@ -1,0 +1,16 @@
+customSteps: |
+  // Demonstrates nested rules, generated data, persistence checks and cleanup.
+  suitecrm-login
+  suitecrm-create-account
+  suitecrm-edit-current-record
+  enter "Customer onboarding completed" into "Description"
+  enter "2025550171" into "Office Phone"
+  click the 1st "Save"
+  reload
+  check that page contains stored value from "e2eAccountName"
+  check that page contains "Customer onboarding completed"
+  check that page contains "2025550171"
+  suitecrm-delete-current-record
+  check that page contains "Create Account"
+  check that page doesn't contain stored value from "e2eAccountName"
+labels: [suitecrm-phase4, suitecrm-guide, suitecrm-guide-account]

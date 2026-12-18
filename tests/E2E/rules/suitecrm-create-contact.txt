@@ -1,0 +1,9 @@
+suitecrm-open-contacts
+click "Create Contact"
+generate from regex "[A-Z][a-z]{24}", then enter into "Last Name" and save as "e2eContactLastName"
+enter "2025550182" into "Office Phone"
+click the 1st "Save"
+reload
+check that url contains "Contacts"
+check that page contains stored value from "e2eContactLastName"
+check that page contains "2025550182"

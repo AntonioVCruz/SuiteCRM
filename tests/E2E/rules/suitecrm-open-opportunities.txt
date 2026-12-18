@@ -1,0 +1,5 @@
+scroll up to the top of the page
+click the 1st "Sales"
+click the 1st "Opportunities"
+check that url contains "Opportunities"
+check that page contains "Create Opportunity"

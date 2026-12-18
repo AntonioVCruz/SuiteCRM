@@ -1,0 +1,4 @@
+// Login has no visible field labels; use the displayed input captions from the login form.
+enter stored value "e2eUsername" into "Username"
+enter stored value "e2ePassword" into "Password"
+click "Log In"

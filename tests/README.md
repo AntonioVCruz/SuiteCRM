@@ -5,4 +5,8 @@ Automated testing provides a means to ensure that the quality of the product is 
 
 To learn how to use the framework in your contributions, please check out the [SuiteCRM Automated Testing Documentation](https://docs.suitecrm.com/developer/automatedtesting/).
 
+## Optional browser checks
 
+The [optional browser suite](E2E/README.md) adds saved business-outcome checks
+through testRigor. Cloud execution requires a dedicated suite and credentials;
+its CI runner regression tests run locally without service access.
